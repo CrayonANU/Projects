@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake Game</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #222;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    #gameContainer {
+      text-align: center;
+    }
+    #gameBoard {
+      border: 3px solid white;
+      background: black;
+    }
+    #score {
+      margin-top: 10px;
+      font-size: 20px;
+    }
+    #gameOver {
+      margin-top: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      color: red;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="gameContainer">
+    <canvas id="gameBoard" width="400" height="400"></canvas>
+    <div id="score">Score: 0</div>
+    <div id="gameOver">💀 Game Over! Press Space to Restart</div>
+  </div>
+
+  <script>
+    const board = document.getElementById("gameBoard");
+    const ctx = board.getContext("2d");
+    const scoreText = document.getElementById("score");
+    const gameOverText = document.getElementById("gameOver");
+
+    const boardSize = 400;
+    const tileSize = 20;
+    let snake = [{ x: 200, y: 200 }];
+    let food = randomFood();
+    let dx = 0;
+    le

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sliding Puzzle (4x4)</title>
+  <style>
+    :root{ --board-size: 320px; }
+    body{
+      background: linear-gradient(135deg,#0f172a,#0b1220);
+      color:#e6eef8;
+      font-family: Arial, sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      margin:0;
+    }
+    .game-wrap{ max-width:520px; width:100%; text-align:center; }
+    h3{ margin-bottom:10px; }
+    .board{
+      width:var(--board-size); height:var(--board-size);
+      display:grid; grid-template-columns: repeat(4,1fr); gap:8px;
+      background:#1e293b;
+      padding:8px; border-radius:12px;
+      margin:0 auto;
+    }
+    .tile{
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:1.25rem; user-select:none;
+      background:linear-gradient(180deg,#60a5fa,#1e3a8a); color:white;
+      border-radius:8px; cursor:pointer;
+      transition:transform .12s ease;
+    }
+    .tile:active{ transform:translateY(2px); }
+    .tile.empty{ background:transparent; cursor:default; }
+    .controls{ margin:15px 0; }
+    button{
+      padding:8px 16px;
+      margin:0 5px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+    button.primary{ background:#2563eb; color:white; }
+    button.secondary{ background:#334155; color:white; }
+    #info{ margin-top:10px; font-size:0.9rem; color:#94a3b8; }
+    @media (max-width:520px){ :root{ --board-size: 280px } }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <h3>Sliding Puzzle (4×4)</h3>
+    <div class="controls">
+      <button id="shuffleBtn" class="primary">Shuffle</button>
+      <button id="solveBtn" class="secondary">Reset</button>
+    </div>
+    <div><strong>Moves:</strong> <span id="moveCount">0</span> | <strong>Time:</strong> <span id="timer">00:00</span></div>
+    <div id="board" class="board" aria-label="sliding puzzle board" role="grid"></div>
+    <div id="info">Click a tile next to the empty space, or use arrow keys.</div>
+  </div>
+
+  <script>
+    const SIZE = 4;
+    const boardEl = document.getElementById('board');
+    const moveCountEl = document.getElementById('moveCount');
+    const timerEl = document.getElementById('timer');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const solveBtn = document.getElementById('solveBtn');
+
+    let tiles = [];
+    let moveCount = 0;
+    let timer = null;
+    let secondsElapsed = 0;
+
+    function initTiles() {
+      tiles = Array.from({length: SIZE*SIZE}, (_,i) => i+1);
+      tiles[tiles.length-1] = 0;
+    }
+
+    function render() {
+      boardEl.innerHTML = '';
+      tiles.forEach((val, idx) => {
+        const tile = document.createElement('div');
+        tile.className = val === 0 ? 'tile empty' : 'tile';
+        tile.dataset.index = idx;
+        if(val !== 0) tile.textContent = val;
+        tile.addEventListener('click', () => onTileClick(idx));
+        boardEl.appendChild(tile);
+      });
+    }
+
+    function idxToCoord(i){ return {r: Math.floor(i/SIZE), c: i%SIZE}; }
+    function coordToIdx(r,c){ return r*SIZE + c; }
+
+    function canMove(fromIdx, toIdx){
+      const a = idxToCoord(fromIdx), b = idxToCoord(toIdx);
+      return Math.abs(a.r-b.r) + Math.abs(a.c-b.c) === 1;
+    }
+
+    function onTileClick(idx){
+      const emptyIdx = tiles.indexOf(0);
+      if(canMove(idx, emptyIdx)) moveTile(idx, emptyIdx);
+    }
+
+    function moveTile(fromIdx, toIdx, record=true){
+      [tiles[fromIdx], tiles[toIdx]] = [tiles[toIdx], tiles[fromIdx]];
+      if(record){ moveCount++; moveCountEl.textContent = moveCount; }
+      render();
+      if(checkWin()) alert(`🎉 You won in ${moveCount} moves and ${formatTime(secondsElapsed)}!`);
+    }
+
+    function checkWin(){
+      for(let i=0;i<tiles.length-1;i++) if(tiles[i] !== i+1) return false;
+      return tiles[tiles.length-1] === 0;
+    }
+
+    function shuffle(times=200){
+      stopTimer(); resetStats();
+      let empty = tiles.indexOf(0);
+      for(let i=0;i<times;i++){
+        const neighbors = [];
+        const {r,c} = idxToCoord(empty);
+        [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr,nc]) => {
+          if(nr>=0 && nr<SIZE && nc>=0 && nc<SIZE) neighbors.push(coordToIdx(nr,nc));
+        });
+        const pick = neighbors[Math.floor(Math.random()*neighbors.length)];
+        [tiles[pick], tiles[empty]] = [tiles[empty], tiles[pick]];
+        empty = pick;
+      }
+      render();
+      startTimer();
+    }
+
+    function resetStats(){ moveCount = 0; moveCountEl.textContent = 0; secondsElapsed = 0; timerEl.textContent = '00:00'; }
+
+    function startTimer(){ if(timer) return; timer = setInterval(()=>{ secondsElapsed++; timerEl.textContent = formatTime(secondsElapsed); }, 1000); }
+    function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+
+    function formatTime(sec){ const m = Math.floor(sec/60).toString().padStart(2,'0'); const s = (sec%60).toString().padStart(2,'0'); return `${m}:${s}`; }
+
+    window.addEventListener('keydown', (e)=>{
+      const empty = tiles.indexOf(0);
+      const {r,c} = idxToCoord(empty);
+      let target = null;
+      if(e.key === 'ArrowUp') target = (r+1<SIZE)? coordToIdx(r+1,c) : null;
+      if(e.key === 'ArrowDown') target = (r-1>=0)? coordToIdx(r-1,c) : null;
+      if(e.key === 'ArrowLeft') target = (c+1<SIZE)? coordToIdx(r,c+1) : null;
+      if(e.key === 'ArrowRight') target = (c-1>=0)? coordToIdx(r,c-1) : null;
+      if(target!==null){ moveTile(target, empty); }
+    });
+
+    shuffleBtn.addEventListener('click', ()=> shuffle(250));
+    solveBtn.addEventListener('click', ()=>{ stopTimer(); initTiles(); render(); resetStats(); startTimer(); });
+
+    (function(){ initTiles(); render(); resetStats(); shuffle(250); })();
+  </script>
+</body>
+</html>

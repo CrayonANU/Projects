@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rock Paper Scissors</title>
+<style>
+body{display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#071728;color:#e6eef8;font-family:Arial}
+.wrap{width:360px;text-align:center}
+button{padding:10px 14px;margin:8px;border-radius:8px;border:none;cursor:pointer;background:#0ea5a4;color:#012}
+.choices{display:flex;justify-content:space-around;margin-top:12px}
+.result{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Rock · Paper · Scissors</h1>
+<div class="choices">
+<button data-move="rock">🪨 Rock</button>
+<button data-move="paper">📄 Paper</button>
+<button data-move="scissors">✂️ Scissors</button>
+</div>
+<div class="result">
+<div id="round">Make your move</div>
+<div id="score">You: 0 | CPU: 0</div>
+<button id="reset">Reset</button>
+</div>
+</div>
+
+
+<script>
+const buttons = document.querySelectorAll('button[data-move]');
+const roundEl = document.getElementById('round');
+const scoreEl = document.getElementById('score');
+const resetBtn = document.getElementById('reset');
+
+
+let score = {you:0, cpu:0};
+const moves = ['rock','paper','scissors'];
+
+
+buttons.forEach(b => b.addEventListener('click', ()=> play(b.dataset.move)));
+
+
+function cpuMove(){ return moves[Math.floor(Math.random()*3)]; }
+
+
+function play(me){
+const cpu = cpuMove();
+if(me === cpu){ roundEl.textContent = `Tie — both ${me}`; }
+else if((me==='rock' && cpu==='scissors') || (me==='paper' && cpu==='rock') || (me==='scissors' && cpu==='paper')){
+roundEl.textContent = `You win — ${me} beats ${cpu}`; score.you++; }
+else{ roundEl.textContent = `You lose — ${cpu} beats ${me}`; score.cpu++; }
+scoreEl.textContent = `You: ${score.you} | CPU: ${score.cpu}`;
+}
+
+
+resetBtn.addEventListener('click', ()=>{ score = {you:0,cpu:0}; roundEl.textContent='Make your move'; scoreEl.textContent='You: 0 | CPU: 0'; });
+</script>
+</body>
+</html>

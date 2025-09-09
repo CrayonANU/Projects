@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guess the Number</title>
+<style>
+body{display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#04161f;color:#e6f0f5;font-family:Arial}
+.wrap{width:360px;text-align:center}
+input{padding:8px;font-size:16px;border-radius:6px;border:none;margin-right:8px}
+button{padding:8px 12px;border-radius:6px;border:none;background:#0891b2;color:#fff;cursor:pointer}
+.info{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Guess the Number</h1>
+<div>I'm thinking of a number between <strong>1</strong> and <strong>100</strong>.</div>
+<div style="margin-top:12px">
+<input id="guess" type="number" min="1" max="100" placeholder="Your guess">
+<button id="tryBtn">Try</button>
+</div>
+<div class="info"><span id="feedback">Good luck!</span></div>
+<div style="margin-top:10px"><button id="newGame">New Game</button></div>
+</div>
+
+
+<script>
+let secret, attempts;
+const guessInput = document.getElementById('guess');
+const tryBtn = document.getElementById('tryBtn');
+const feedback = document.getElementById('feedback');
+const newGameBtn = document.getElementById('newGame');
+
+
+function newGame(){ secret = Math.floor(Math.random()*100)+1; attempts = 0; feedback.textContent='Good luck!'; guessInput.value=''; }
+newGame();
+
+
+tryBtn.addEventListener('click', ()=>{
+const val = Number(guessInput.value);
+if(!val || val<1 || val>100){ feedback.textContent='Enter a number 1–100'; return; }
+attempts++;
+if(val === secret){ feedback.textContent=`Correct! You found it in ${attempts} tries.`; }
+else if(val < secret){ feedback.textContent='Too low ▼'; }
+else { feedback.textContent='Too high ▲'; }
+});
+
+
+newGameBtn.addEventListener('click', newGame);
+
+
+guessInput.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') tryBtn.click(); });
+</script>
+</body>
+</html>
