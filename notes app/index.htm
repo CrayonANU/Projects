@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Keep Notes Clone</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f1f3f4;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .note {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 15px;
+      margin-bottom: 15px;
+      transition: all 0.2s ease;
+    }
+    .note:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .note textarea {
+      width: 100%;
+      border: none;
+      resize: none;
+      outline: none;
+    }
+    .note .delete-btn {
+      float: right;
+      cursor: pointer;
+      color: #dc3545;
+    }
+    .note .delete-btn:hover {
+      color: #a71d2a;
+    }
+    #addNoteBtn {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-4">
+    <h2 class="text-center mb-4">📝 My Notes</h2>
+    <div class="d-flex justify-content-center">
+      <button id="addNoteBtn" class="btn btn-primary">Add Note</button>
+    </div>
+    <div id="notesContainer" class="row mt-3"></div>
+  </div>
+
+  <script>
+    const notesContainer = document.getElementById("notesContainer");
+    const addNoteBtn = document.getElementById("addNoteBtn");
+
+    let notes = JSON.parse(localStorage.getItem("keepNotes")) || [];
+
+    function saveNotes() {
+      localStorage.setItem("keepNotes", JSON.stringify(notes));
+    }
+
+    function renderNotes() {
+      notesContainer.innerHTML = "";
+      notes.forEach((note, index) => {
+        const noteCol = document.createElement("div");
+        noteCol.className = "col-sm-6 col-md-4 col-lg-3";
+
+        const noteEl = document.createElement("div");
+        noteEl.className = "note";
+
+        const deleteBtn = document.createElement("span");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.innerHTML = "&times;";
+        deleteBtn.onclick = () => {
+          notes.splice(index, 1);
+          saveNotes();
+          renderNotes();
+        };
+
+        const textarea = document.createElement("textarea");
+        textarea.rows = 5;
+        textarea.value = note;
+        textarea.oninput = () => {
+          notes[index] = textarea.value;
+          saveNotes();
+        };
+
+        noteEl.appendChild(deleteBtn);
+        noteEl.appendChild(textarea);
+        noteCol.appendChild(noteEl);
+        notesContainer.appendChild(noteCol);
+      });
+    }
+
+    addNoteBtn.addEventListener("click", () => {
+      notes.push("");
+      saveNotes();
+      renderNotes();
+    });
+
+    // Initial render
+    renderNotes();
+  </script>
+</body>
+</html>
